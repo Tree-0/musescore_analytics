@@ -108,6 +108,7 @@ class AnalysisRunTests(unittest.TestCase):
                 "global_exact_chord_symbol_counts.csv",
                 "global_exact_chord_symbol_score_counts.csv",
                 "global_normalized_chord_family_counts.csv",
+                "global_normalized_chord_family_score_counts.csv",
                 "unused_chord_families.csv",
                 "warnings.csv",
             }
@@ -136,6 +137,17 @@ class AnalysisRunTests(unittest.TestCase):
             self.assertEqual(normalized_counts["Db7"], 1)
             self.assertEqual(normalized_counts["Bb-"], 1)
             self.assertEqual(normalized_counts["Csus"], 1)
+
+            normalized_score_counts = pd.read_csv(
+                output_dir / "global_normalized_chord_family_score_counts.csv"
+            ).set_index("chord_family")["score_count"]
+            self.assertEqual(len(normalized_score_counts), 84)
+            # C7 appears twice in alpha.mscz and as C7#9 in nested/alpha.mscz.
+            # All three events normalize to C7, but count once per score.
+            self.assertEqual(normalized_score_counts["C7"], 2)
+            self.assertEqual(normalized_score_counts["Db7"], 1)
+            self.assertEqual(normalized_score_counts["Bb-"], 1)
+            self.assertEqual(normalized_score_counts["Csus"], 1)
 
             unused = pd.read_csv(output_dir / "unused_chord_families.csv")
             self.assertEqual(len(unused), 80)

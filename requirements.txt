@@ -1,1 +1,2 @@
 ms3==2.6.4
+matplotlib>=3.8

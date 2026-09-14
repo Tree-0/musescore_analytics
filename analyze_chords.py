@@ -47,6 +47,11 @@ UNIQUE_SCORE_SYMBOL_COLUMNS = ["score", "chord_symbol"]
 GLOBAL_EXACT_COLUMNS = ["chord_symbol", "count"]
 GLOBAL_EXACT_SCORE_COUNT_COLUMNS = ["chord_symbol", "score_count"]
 GLOBAL_NORMALIZED_COLUMNS = ["chord_family", "count", "in_chord_universe"]
+GLOBAL_NORMALIZED_SCORE_COUNT_COLUMNS = [
+    "chord_family",
+    "score_count",
+    "in_chord_universe",
+]
 UNUSED_COLUMNS = ["chord_family"]
 WARNING_COLUMNS = ["score", "chord_symbol", "warning"]
 
@@ -238,6 +243,12 @@ def build_tables(
         for family in event_df.get("normalized_family", pd.Series(dtype="object")).dropna()
         if family
     )
+    normalized_score_counts = Counter(
+        event_df.loc[
+            event_df["normalized_family"].astype(bool), ["score", "normalized_family"]
+        ]
+        .drop_duplicates()["normalized_family"]
+    )
     universe_set = set(chord_universe)
     normalized_families = list(chord_universe)
     normalized_families.extend(
@@ -255,6 +266,19 @@ def build_tables(
         columns=GLOBAL_NORMALIZED_COLUMNS,
     ).sort_values(
         ["count", "chord_family"], ascending=[False, True], kind="stable"
+    )
+    global_normalized_score_counts = pd.DataFrame(
+        [
+            {
+                "chord_family": family,
+                "score_count": normalized_score_counts[family],
+                "in_chord_universe": family in universe_set,
+            }
+            for family in normalized_families
+        ],
+        columns=GLOBAL_NORMALIZED_SCORE_COUNT_COLUMNS,
+    ).sort_values(
+        ["score_count", "chord_family"], ascending=[False, True], kind="stable"
     )
     unused_families = (
         global_normalized_counts.loc[
@@ -275,6 +299,9 @@ def build_tables(
             drop=True
         ),
         "global_normalized_chord_family_counts": global_normalized_counts.reset_index(
+            drop=True
+        ),
+        "global_normalized_chord_family_score_counts": global_normalized_score_counts.reset_index(
             drop=True
         ),
         "unused_chord_families": unused_families,
