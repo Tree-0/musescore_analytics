@@ -420,8 +420,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        required=True,
-        help="Folder where CSV result files will be written",
+        default=Path("output/harmony"),
+        help="Folder where CSV result files will be written (default: %(default)s)",
     )
     parser.add_argument(
         "--chord-universe",
